@@ -1,40 +1,124 @@
-<div class="hero-container">
-  <div class="hero-image-container" (mousemove)="handleMouseMove($event)" (mouseleave)="resetImage()">
-    <div class="hero-image" [ngClass]="{'dark-mode': isDarkMode, 'light-mode': isLightMode}">
-      <img src="/assets/img/logo_rulienta_2.png" alt="Rulienta Logo" class="logo-white">
-      <img src="/assets/img/logo_rulienta_1.png" alt="Rulienta Logo" class="logo-dark">
-    </div>
-    <div class="hover-zone left-zone" (mouseenter)="setDarkMode()"></div>
-    <div class="hover-zone right-zone" (mouseenter)="setLightMode()"></div>
-  </div>
-</div>
-<div class="split-container2">
-  <div class="mobile-banner">
-    <div class="imgMobile">
-      <img src="/assets/img/rulientaPic.jpeg" alt="Rulienta Profile" class="mobile-profile-image">
-    </div>
-  </div>
-  <div class="hero-containerText">
-    <span class="location-text">Buenos Aires, Argentina</span>
-    <h1 class="hero-title">
-      {{ 'hero.title.before' | translate }}
-      <span class="rulienta-brand">{{ 'hero.title.highlight' | translate }}</span>
-    </h1>
-    <div class="social-icons">
-      <a href="https://github.com/rosscalpe" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
-      <a href="https://linkedin.com/in/rosemary-calderon" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-      <a href="https://instagram.com/rulienta" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-      <a href="mailto:rosemarycalderonp@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
-    </div>
+<header class="hero-shell">
+  <div class="hero-copy">
+    <p class="hero-kicker">Rulienta</p>
+    <h1>Soluciones digitales para negocios que quieren operar mejor, automatizar procesos y crecer sin caos.</h1>
     <p class="hero-subtitle">
-      {{ 'hero.subtitle.before' | translate }}
-      <span class="rulienta-brand">{{ 'hero.subtitle.highlight' | translate }}</span>
-      {{ 'hero.subtitle.after' | translate }}
+      Diseñamos software y herramientas para pequeñas empresas, equipos de producto y áreas de operaciones
+      que necesitan más productividad, orden y claridad en su operación.
     </p>
+
     <div class="hero-actions">
-      <a routerLink="/about" class="cta-button primary">{{ 'hero.ctaButton' | translate }}</a>
-      <a routerLink="/portfolio" class="cta-button secondary">{{ 'nav.portfolio' | translate }}</a>
-      <a routerLink="/contact" class="cta-button contact">{{ 'hero.ctaContact' | translate }}</a>
+      <a routerLink="/contact" class="cta cta-primary">Agenda una llamada</a>
+      <a routerLink="/services" class="cta cta-secondary">Solicita un diagnóstico</a>
+    </div>
+
+    <div class="hero-trust">
+      <span>Software a medida</span>
+      <span>Automatización</span>
+      <span>Productividad</span>
     </div>
   </div>
-</div>
+
+  <div class="hero-panel">
+    <div class="panel-card">
+      <p class="panel-label">Qué resolvemos</p>
+      <ul>
+        <li>Procesos manuales</li>
+        <li>Falta de claridad operativa</li>
+        <li>Herramientas ineficientes</li>
+        <li>Crecimiento sin estructura</li>
+      </ul>
+
+      <div class="panel-stats">
+        <div>
+          <strong>+Eficiencia</strong>
+          <span>Operación</span>
+        </div>
+        <div>
+          <strong>+Orden</strong>
+          <span>Procesos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section section-services">
+  <div class="section-header">
+    <p class="eyebrow">Qué hacemos</p>
+    <h2>Soluciones digitales para negocio y crecimiento</h2>
+  </div>
+
+  <div class="service-grid">
+    <article class="service-card">
+      <span class="service-icon">01</span>
+      <h3>Desarrollo de software a medida</h3>
+      <p>Creamos soluciones digitales pensadas para resolver necesidades reales del negocio, desde herramientas internas hasta productos funcionales y escalables.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon">02</span>
+      <h3>Automatización de procesos</h3>
+      <p>Eliminamos tareas repetitivas y manuales para que tu equipo dedique más tiempo a decisiones estratégicas y menos a trabajo operativo.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon">03</span>
+      <h3>Dashboards y sistemas internos</h3>
+      <p>Centralizamos la información para mejorar la gestión, la toma de decisiones y la visibilidad del rendimiento del negocio.</p>
+    </article>
+
+    <article class="service-card">
+      <span class="service-icon">04</span>
+      <h3>Soluciones de productividad</h3>
+      <p>Diseñamos herramientas que organizan workflows, mejoran la coordinación y aceleran la ejecución diaria de tu equipo.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section-process">
+  <div class="section-header">
+    <p class="eyebrow">Nuestro enfoque</p>
+    <h2>Construimos tecnología alrededor del problema real</h2>
+  </div>
+
+  <div class="process-list">
+    <div class="process-item">
+      <span>01</span>
+      <div>
+        <h3>Diagnóstico</h3>
+        <p>Analizamos tu operación, tus procesos y tus objetivos para detectar las fricciones que más impactan.</p>
+      </div>
+    </div>
+
+    <div class="process-item">
+      <span>02</span>
+      <div>
+        <h3>Propuesta</h3>
+        <p>Definimos la solución más útil y viable para tu caso, con foco en resultados y claridad.</p>
+      </div>
+    </div>
+
+    <div class="process-item">
+      <span>03</span>
+      <div>
+        <h3>Desarrollo</h3>
+        <p>Construimos la solución con enfoque en funcionalidad, usabilidad y crecimiento sostenible.</p>
+      </div>
+    </div>
+
+    <div class="process-item">
+      <span>04</span>
+      <div>
+        <h3>Optimización</h3>
+        <p>Acompañamos la evolución del proyecto para que siga siendo útil y genere valor a largo plazo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-cta">
+  <h2>¿Tu negocio necesita más orden, productividad y claridad?</h2>
+  <p>Hablemos sobre cómo digitalizar tus procesos y crear una solución que realmente acompañe tu crecimiento.</p>
+  <a routerLink="/contact" class="cta cta-primary reverse">Hablemos</a>
+</section>
