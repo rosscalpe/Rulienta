@@ -2,6 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { ViewportScroller } from '@angular/common';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService, ContactMessage } from '../../services/api.service';
@@ -32,11 +33,6 @@ export class ContactComponent {
 
   socialLinks = [
     {
-      name: 'GitHub',
-      url: 'https://github.com/rosscalpe',
-      icon: 'fab fa-github'
-    },
-    {
       name: 'LinkedIn',
       url: 'https://linkedin.com/in/rosemary-calderon',
       icon: 'fab fa-linkedin'
@@ -56,8 +52,12 @@ export class ContactComponent {
   constructor(
     private translationService: TranslationService,
     private cdr: ChangeDetectorRef,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private viewportScroller: ViewportScroller
   ) {
+    // Scroll to top cuando se carga el componente
+    this.viewportScroller.scrollToPosition([0, 0]);
+
     // Suscribirse a los cambios de idioma de forma más segura
     this.translationService.currentLanguage$.subscribe(() => {
       // Usar setTimeout para evitar problemas con el ciclo de detección de cambios
@@ -79,27 +79,28 @@ export class ContactComponent {
       // Simular envío de email - aquí integrarías con tu backend o servicio de email
       await this.sendEmail();
       this.submitSuccess = true;
-      this.submitMessage = this.translationService.translate('contact.success');
+      this.submitMessage = '✅ Mensaje recibido. Te responderemos en 24 horas.';
       this.resetForm();
 
-      // Limpiar el mensaje después de 4 segundos
-      setTimeout(() => {
-        this.submitMessage = '';
-        this.cdr.detectChanges();
-      }, 4000);
-
-    } catch (error) {
-      this.submitSuccess = false;
-      this.submitMessage = this.translationService.translate('contact.error');
-
-      // Limpiar el mensaje de error después de 5 segundos
+      // Limpiar el mensaje después de 5 segundos
       setTimeout(() => {
         this.submitMessage = '';
         this.cdr.detectChanges();
       }, 5000);
 
+    } catch (error) {
+      this.submitSuccess = false;
+      this.submitMessage = '❌ Se abrirá tu cliente de email para enviar el mensaje.';
+
+      // Limpiar el mensaje de error después de 6 segundos
+      setTimeout(() => {
+        this.submitMessage = '';
+        this.cdr.detectChanges();
+      }, 6000);
+
     } finally {
       this.isSubmitting = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -123,23 +124,51 @@ export class ContactComponent {
       subject: `Mensaje desde Portfolio - ${this.form.name}`
     };
 
+    console.log('📧 Enviando contacto:', contactData);
+
     return new Promise((resolve, reject) => {
+      // Intentar primero con el API
       this.apiService.sendContactMessage(contactData).subscribe({
         next: (response) => {
+          console.log('✅ Respuesta del servidor:', response);
           if (response.success) {
-            console.log('✅ Email enviado correctamente');
+            console.log('✅ Email enviado correctamente via API');
             resolve();
           } else {
             console.error('❌ Error del servidor:', response.error);
-            reject(new Error(response.error || 'Error desconocido'));
+            this.triggerMailtoFallback(contactData);
+            reject(new Error(response.error || 'El servidor no pudo enviar el mensaje.'));
           }
         },
         error: (error) => {
-          console.error('❌ Error enviando email:', error);
+          console.error('❌ Error en API, intentando fallback mailto...', error);
+          this.triggerMailtoFallback(contactData);
           reject(error);
+        },
+        complete: () => {
+          console.log('✓ Petición completada');
+          this.cdr.detectChanges();
         }
       });
     });
+  }
+
+  private triggerMailtoFallback(contactData: ContactMessage): void {
+    const emailBody = `
+Nombre: ${contactData.name}
+Email: ${contactData.email}
+
+Mensaje:
+${contactData.message}
+    `.trim();
+
+    const mailtoLink = `mailto:rosemarycalderonp@gmail.com?subject=${encodeURIComponent(contactData.subject || '')}&body=${encodeURIComponent(emailBody)}`;
+    
+    console.log('📧 Usando fallback MAILTO');
+    console.log('Abriendo cliente de email...');
+    
+    // Abrir el cliente de email del usuario
+    window.location.href = mailtoLink;
   }
 
   private resetForm(): void {

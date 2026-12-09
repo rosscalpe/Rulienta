@@ -33,20 +33,120 @@
   margin: 0 0 18px;
   font-size: 1.08rem;
   line-height: 1.8;
-  color: #475569;
+  color: #334155;
   max-width: 680px;
 }
 
 .brand-visual {
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .brand-visual img {
-  width: min(100%, 420px);
-  border-radius: 24px;
-  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.12);
-  object-fit: cover;
+  width: min(100%, 550px);
+  height: auto;
+  object-fit: contain;
+}
+
+.process-flow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.process-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-width: 140px;
+  max-width: 160px;
+}
+
+.step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 16px;
+  background: rgba(15, 118, 110, 0.1);
+  color: #0f766e;
+  font-size: 2rem;
+  margin-bottom: 16px;
+}
+
+.process-step h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.process-step p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.process-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f766e;
+  font-size: 1.5rem;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .process-flow {
+    gap: 12px;
+  }
+
+  .process-step {
+    min-width: 120px;
+    max-width: 130px;
+  }
+
+  .step-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  .process-step h4 {
+    font-size: 0.9rem;
+  }
+
+  .process-step p {
+    font-size: 0.75rem;
+  }
+
+  .process-arrow {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .process-flow {
+    gap: 8px;
+  }
+
+  .process-arrow {
+    display: none;
+  }
+
+  .process-step {
+    min-width: 100px;
+  }
 }
 
 .brand-grid {
@@ -72,7 +172,7 @@
 
 .brand-card p {
   margin: 0;
-  color: #475569;
+  color: #334155;
   line-height: 1.7;
 }
 
@@ -93,7 +193,7 @@
 
 .story-block p {
   margin: 0 0 14px;
-  color: #475569;
+  color: #334155;
   line-height: 1.8;
 }
 

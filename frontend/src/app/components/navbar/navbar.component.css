@@ -1,5 +1,6 @@
 nav {
-  background-color: #000000;
+  background-color: #0f172a;
+  border-bottom: 1px solid #0f766e;
 }
 
 nav a:not(:has(.logo-navbar)) {
@@ -52,7 +53,7 @@ ul {
   top: 90px;
   left: 0;
   width: 100%;
-  background-color: #000000;
+  background-color: #0f172a;
   z-index: 10;
   transition: all 0.3s ease;
 }

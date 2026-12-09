@@ -30,12 +30,15 @@ app.use(cors({
 
 app.use(express.json());
 
+// Rate limiting configurado por entorno
+const isDev = process.env.NODE_ENV !== 'production';
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: isDev ? 50 : 5, // 50 en desarrollo, 5 en producción
   message: { success: false, error: "Demasiados intentos. Intenta de nuevo en 15 minutos." },
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => isDev, // No aplicar rate limit en desarrollo
 });
 
 const escapeHtml = (str) =>
@@ -46,19 +49,27 @@ const escapeHtml = (str) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 
-// Configuración de Nodemailer
+// Configuración de Nodemailer con timeout y pool
 const transporter = nodemailer.createTransport({
   service: process.env.EMAIL_SERVICE || 'gmail',
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS
-  }
+  },
+  pool: {
+    maxConnections: 1,
+    maxMessages: 5,
+    rateDelta: 2000,
+    rateLimit: 5
+  },
+  connectionTimeout: 5000,
+  socketTimeout: 10000
 });
 
 // Verificar configuración de email
 transporter.verify((error, success) => {
   if (error) {
-    console.log('❌ Error en configuración de email:', error);
+    console.error('❌ Error en configuración de email:', error.message);
   } else {
     console.log('✅ Servidor de email configurado correctamente');
   }
@@ -68,22 +79,40 @@ app.get("/", (req, res) => {
   res.send("¡Backend funcionando!");
 });
 
+// Health check endpoint para Render.com cold start
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
 // Endpoint para enviar emails de contacto
 app.post("/api/contact", contactLimiter, async (req, res) => {
   try {
+    console.log('📧 Recibida petición de contacto desde:', req.ip);
+    
     const { name, email, message, subject } = req.body;
 
     // Validación básica
     if (!name || !email || !message) {
+      console.warn('⚠️ Validación falló: campos requeridos');
       return res.status(400).json({
         success: false,
         error: "Todos los campos son requeridos"
       });
     }
 
+    // Validación de longitud
+    if (name.length > 100 || email.length > 255 || message.length > 5000) {
+      console.warn('⚠️ Validación falló: campos demasiado largos');
+      return res.status(400).json({
+        success: false,
+        error: "Los campos exceden la longitud máxima"
+      });
+    }
+
     // Validación de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
+      console.warn('⚠️ Validación falló: email inválido');
       return res.status(400).json({
         success: false,
         error: "Email inválido"
@@ -134,9 +163,10 @@ app.post("/api/contact", contactLimiter, async (req, res) => {
     };
 
     // Enviar email
+    console.log('⏳ Enviando email a:', process.env.EMAIL_TO);
     await transporter.sendMail(mailOptions);
 
-    console.log(`✅ Email enviado desde: ${email} (${name})`);
+    console.log(`✅ Email enviado correctamente desde: ${email} (${name})`);
 
     res.json({
       success: true,
@@ -144,7 +174,32 @@ app.post("/api/contact", contactLimiter, async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error enviando email:', error);
+    // Diferenciar tipos de error
+    if (error.message.includes('Invalid login')) {
+      console.error('❌ Error de autenticación Gmail:', error.message);
+      return res.status(500).json({
+        success: false,
+        error: "Error en configuración de email (credenciales)"
+      });
+    }
+    
+    if (error.message.includes('ETIMEDOUT') || error.message.includes('EHOSTUNREACH')) {
+      console.error('❌ Error de red/conexión:', error.message);
+      return res.status(503).json({
+        success: false,
+        error: "El servidor de email no está disponible. Intenta más tarde."
+      });
+    }
+    
+    if (error.code === 'ECONNREFUSED') {
+      console.error('❌ Gmail rechazó la conexión:', error.message);
+      return res.status(503).json({
+        success: false,
+        error: "El servidor de email rechazó la conexión. Intenta más tarde."
+      });
+    }
+
+    console.error('❌ Error desconocido enviando email:', error.message);
     res.status(500).json({
       success: false,
       error: "Error interno del servidor. Inténtalo más tarde."
